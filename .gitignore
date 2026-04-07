@@ -1,5 +1,6 @@
-EMC-Kart-Ui/node_modules
-EMC-Kart-Api/node_modules
-EMC-Kart-Ui/package-lock.json
-EMC-Kart-Api/package-lock.json
-EMC-Kart-Api/cred/serviceKey.json
+VoKart-Ui/node_modules
+VoKart-Api/node_modules
+VoKart-Ui/package-lock.json
+VoKart-Api/package-lock.json
+VoKart-Api/cred/serviceKey.json
+**/.env

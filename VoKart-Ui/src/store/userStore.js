@@ -8,20 +8,27 @@ import {
 
 export const loginUser = createAsyncThunk(('user/login'), async(userData) => {
     const firebaseResponse = await firebaseLogin(userData)
-    const userResponse = await axios.post(`${import.meta.env.VITE_LOCAL_URL}api/user/login`, firebaseResponse.user)
-    const finalRes = await userResponse.data
+
+    const userResponse = await axios.post(
+        `${import.meta.env.VITE_LOCAL_URL}/api/user/login`,
+        firebaseResponse.user
+    )
+
+    const finalRes = userResponse.data
     return finalRes
 });
 
 export const registerUser = createAsyncThunk(('user/register'), async(userData, { rejectWithValue }) => {
     try{
-        const userResponse = await axios.post(`${import.meta.env.VITE_LOCAL_URL}api/user/register`, userData)
-        return userResponse
+        const userResponse = await axios.post(
+            `${import.meta.env.VITE_LOCAL_URL}/api/user/register`,
+            userData
+        )
+        return userResponse.data   // ✅ IMPORTANT FIX
     } catch (error) {
-        if (error.response.status >= 400) {
-            return rejectWithValue({ message: error.response.data.message })
-          }
-        return rejectWithValue({message: 'Some Other message'})
+        return rejectWithValue({
+            message: error.response?.data?.message || error.message || "Something went wrong"
+        })
     }
 });
 
@@ -29,13 +36,15 @@ export const registerUser = createAsyncThunk(('user/register'), async(userData, 
 export const vaildateToken = createAsyncThunk(('user/validateToken'), async(userData, { rejectWithValue }) => {
     try{
         const token = await getUserAuthToken()
-        const userResponse = await axios.post('http://localhost:8080/api/user/validateToken', { authToken: token })
-        return userResponse
+        const userResponse = await axios.post(
+            'http://localhost:8080/api/user/validateToken',
+            { authToken: token }
+        )
+        return userResponse.data   // ✅ FIX
     } catch (error) {
-        if (error.response.status >= 400) {
-            return rejectWithValue({ message: error.response.data.message })
-          }
-        return rejectWithValue({message: 'Some Other message'})
+        return rejectWithValue({
+            message: error.response?.data?.message || error.message || "Something went wrong"
+        })
     }
 });
 //-----------------------------------
@@ -49,15 +58,17 @@ const userSlice = createSlice({
     checkoutProducts: []
   },
   reducers: {
-    clearUser: async (state) => {
-        await signoutFirebaseUser()
+    clearUser: (state) => {   // ❌ async remove pannom
+        signoutFirebaseUser()
         removeDataFromLocalStorage('user')
-        state.loading = false,
-        state.userData = null,
+        state.loading = false
+        state.userData = null
         state.error = null
     },
     addProductTOCheckout: (state, product) => {
-        const index = state.checkoutProducts.findIndex(checkoutProduct => checkoutProduct.id === product.payload.id);
+        const index = state.checkoutProducts.findIndex(
+            checkoutProduct => checkoutProduct.id === product.payload.id
+        );
         if (index === -1) {
             state.checkoutProducts.push(product.payload);
         } else {
@@ -71,35 +82,35 @@ const userSlice = createSlice({
   extraReducers: (builder) => {
     builder
     .addCase(loginUser.pending, (state) => {
-        state.loading = true,
-        state.userData = null,
+        state.loading = true
+        state.userData = null
         state.error = null
     })
     .addCase(loginUser.fulfilled, (state, action) => {
         setDataInLocalStorage('user', action.payload)
-        state.loading = false,
-        state.userData = action.payload,
+        state.loading = false
+        state.userData = action.payload
         state.error = null
     })
     .addCase(loginUser.rejected, (state, action) => {
-        state.loading = false,
-        state.userData =null,
+        state.loading = false
+        state.userData = null
         state.error = action.error
     })
     .addCase(registerUser.pending, (state) => {
         state.loading = true
-        state.userData = null,
+        state.userData = null
         state.error = null
     })
     .addCase(registerUser.fulfilled, (state) => {
         state.loading = false
-        state.userData = null,
+        state.userData = null
         state.error = null
     })
     .addCase(registerUser.rejected, (state, action) => {
-        state.loading = false,
-        state.userData = null,
-        state.error = action.payload.message
+        state.loading = false
+        state.userData = null
+        state.error = action.payload?.message   // ✅ safe
     })
   }
 });

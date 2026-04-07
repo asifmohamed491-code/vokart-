@@ -14,7 +14,7 @@ const Navbar = () => {
             <nav className="bg-gray-900 p-4">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center">
-                        <Link to="/"><span className="text-white text-lg font-semibold">EMCKart</span></Link>
+                        <Link to="/"><span className="text-white text-lg font-semibold">Vokart</span></Link>
                     </div>
                     { userData?.name ?
                     <div className="flex items-center">
